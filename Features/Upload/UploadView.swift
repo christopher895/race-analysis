@@ -10,6 +10,12 @@ struct UploadView: View {
     @State private var selectedItem: PhotosPickerItem?
     @State private var processing = VideoProcessingState()
 
+    // Vision pipeline state
+    @State private var isAnalyzing = false
+    @State private var analyzeProgress: Double = 0
+    @State private var analyzeStatus = ""
+    @State private var analyzeError: String?
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -41,6 +47,7 @@ struct UploadView: View {
                         dismiss()
                     }
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    .disabled(isAnalyzing)
                 }
             }
             .alert("Video Error", isPresented: Binding(
@@ -51,9 +58,16 @@ struct UploadView: View {
             } message: {
                 Text(processing.errorMessage ?? "")
             }
+            .alert("Analysis Failed", isPresented: Binding(
+                get: { analyzeError != nil },
+                set: { if !$0 { analyzeError = nil } }
+            )) {
+                Button("OK") { analyzeError = nil }
+            } message: {
+                Text(analyzeError ?? "")
+            }
         }
         .onAppear {
-            // Seed from the user's saved setting, but never write back
             selectedPool = appState.preferredPoolLength
         }
         .onChange(of: selectedItem) { _, item in
@@ -98,17 +112,17 @@ struct UploadView: View {
             .padding(.horizontal, DesignTokens.Spacing.md)
         }
         .buttonStyle(.plain)
-        .disabled(processing.isProcessing)
+        .disabled(processing.isProcessing || isAnalyzing)
     }
 
     private var processingCard: some View {
         GlassPanel {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 HStack {
-                    Text(processing.isProcessing ? "Processing" : "Ready")
+                    Text(cardTitle)
                         .sectionLabel()
                     Spacer()
-                    if let duration = processing.videoDuration {
+                    if let duration = processing.videoDuration, !isAnalyzing {
                         Text(formatDuration(duration))
                             .font(DesignTokens.Typography.caption)
                             .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -120,6 +134,14 @@ struct UploadView: View {
                         ProgressView(value: processing.progress)
                             .tint(DesignTokens.Colors.accent)
                         Text("Compressing video…")
+                            .font(DesignTokens.Typography.caption)
+                            .foregroundStyle(DesignTokens.Colors.textSecondary)
+                    }
+                } else if isAnalyzing {
+                    VStack(spacing: DesignTokens.Spacing.xs) {
+                        ProgressView(value: analyzeProgress)
+                            .tint(DesignTokens.Colors.accent)
+                        Text(analyzeStatus)
                             .font(DesignTokens.Typography.caption)
                             .foregroundStyle(DesignTokens.Colors.textSecondary)
                     }
@@ -135,6 +157,12 @@ struct UploadView: View {
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
+    }
+
+    private var cardTitle: String {
+        if processing.isProcessing { return "Processing" }
+        if isAnalyzing { return "Analyzing" }
+        return "Ready"
     }
 
     private var distanceSelector: some View {
@@ -161,6 +189,7 @@ struct UploadView: View {
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
+        .disabled(isAnalyzing)
     }
 
     private var poolSelector: some View {
@@ -197,32 +226,58 @@ struct UploadView: View {
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
+        .disabled(isAnalyzing)
     }
 
     private var analyzeButton: some View {
         PrimaryButton(
-            title: "Analyze Race",
-            action: { startAnalysis() },
-            isLoading: processing.isProcessing
+            title: isAnalyzing ? "Analyzing…" : "Analyze Race",
+            action: { Task { await startAnalysis() } },
+            isLoading: isAnalyzing || processing.isProcessing
         )
         .padding(.horizontal, DesignTokens.Spacing.md)
-        .disabled(processing.processedVideoURL == nil || processing.isProcessing)
+        .disabled(processing.processedVideoURL == nil || processing.isProcessing || isAnalyzing)
         .opacity(processing.processedVideoURL == nil ? 0.4 : 1)
     }
 
-    // MARK: - Actions
+    // MARK: - Analysis
 
-    private func startAnalysis() {
+    @MainActor
+    private func startAnalysis() async {
         guard let videoURL = processing.processedVideoURL else { return }
-        let analysis = Analysis(
-            eventType: selectedEventType,
-            poolLength: selectedPool,       // local selection, not appState
-            videoURL: videoURL.absoluteString,
-            durationSeconds: processing.videoDuration
-        )
-        appState.addAnalysis(analysis)
-        processing.reset()
-        dismiss()
+
+        isAnalyzing = true
+        analyzeProgress = 0
+        analyzeStatus = "Starting…"
+
+        let pipeline = VisionPipeline()
+        do {
+            let metrics = try await pipeline.run(
+                videoURL: videoURL,
+                poolLength: selectedPool,
+                eventType: selectedEventType
+            ) { [self] progress, status in
+                Task { @MainActor in
+                    self.analyzeProgress = progress
+                    self.analyzeStatus = status
+                }
+            }
+
+            let analysis = Analysis(
+                eventType: selectedEventType,
+                poolLength: selectedPool,
+                videoURL: videoURL.absoluteString,
+                durationSeconds: processing.videoDuration,
+                metrics: metrics
+            )
+            appState.addAnalysis(analysis)
+            processing.reset()
+            dismiss()
+
+        } catch {
+            isAnalyzing = false
+            analyzeError = error.localizedDescription
+        }
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
