@@ -25,7 +25,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack {
-            DesignTokens.Colors.navy.ignoresSafeArea()
+            DesignTokens.Colors.background.ignoresSafeArea()
 
             if currentPage < cameraGuidePages.count {
                 CameraGuidePageView(
@@ -65,9 +65,9 @@ private struct CameraGuidePageView: View {
 
             Image(systemName: page.icon)
                 .font(.system(size: 64))
-                .foregroundStyle(DesignTokens.Colors.cyan)
+                .foregroundStyle(DesignTokens.Colors.accent)
                 .padding(DesignTokens.Spacing.xl)
-                .background(DesignTokens.Colors.cyanDim)
+                .background(DesignTokens.Colors.accentDim)
                 .clipShape(Circle())
 
             VStack(spacing: DesignTokens.Spacing.sm) {
@@ -90,7 +90,7 @@ private struct CameraGuidePageView: View {
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     ForEach(0..<totalPages + 1, id: \.self) { i in
                         Circle()
-                            .fill(i == pageIndex ? DesignTokens.Colors.cyan : DesignTokens.Colors.textTertiary)
+                            .fill(i == pageIndex ? DesignTokens.Colors.accent : DesignTokens.Colors.textTertiary)
                             .frame(width: i == pageIndex ? 8 : 6, height: i == pageIndex ? 8 : 6)
                             .animation(.spring(), value: pageIndex)
                     }
@@ -116,9 +116,9 @@ private struct PoolCalibrationView: View {
 
             Image(systemName: "rectangle.split.3x1")
                 .font(.system(size: 64))
-                .foregroundStyle(DesignTokens.Colors.cyan)
+                .foregroundStyle(DesignTokens.Colors.accent)
                 .padding(DesignTokens.Spacing.xl)
-                .background(DesignTokens.Colors.cyanDim)
+                .background(DesignTokens.Colors.accentDim)
                 .clipShape(Circle())
 
             VStack(spacing: DesignTokens.Spacing.sm) {
@@ -142,20 +142,20 @@ private struct PoolCalibrationView: View {
                         HStack {
                             Text(pool.displayName)
                                 .font(DesignTokens.Typography.headline)
-                                .foregroundStyle(selectedPool == pool ? DesignTokens.Colors.navy : DesignTokens.Colors.textPrimary)
+                                .foregroundStyle(selectedPool == pool ? .white : DesignTokens.Colors.textPrimary)
                             Spacer()
                             if selectedPool == pool {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 14, weight: .bold))
-                                    .foregroundStyle(DesignTokens.Colors.navy)
+                                    .foregroundStyle(.white)
                             }
                         }
                         .padding(DesignTokens.Spacing.md)
-                        .background(selectedPool == pool ? DesignTokens.Colors.cyan : DesignTokens.Colors.navySurface)
+                        .background(selectedPool == pool ? DesignTokens.Colors.accent : DesignTokens.Colors.surface)
                         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.md))
                         .overlay(
                             RoundedRectangle(cornerRadius: DesignTokens.Radius.md)
-                                .stroke(selectedPool == pool ? DesignTokens.Colors.cyan : DesignTokens.Colors.divider, lineWidth: 1)
+                                .stroke(selectedPool == pool ? DesignTokens.Colors.accent : DesignTokens.Colors.border, lineWidth: 1)
                         )
                     }
                 }

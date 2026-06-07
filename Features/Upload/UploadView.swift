@@ -9,7 +9,7 @@ struct UploadView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                DesignTokens.Colors.navy.ignoresSafeArea()
+                DesignTokens.Colors.background.ignoresSafeArea()
 
                 ScrollView {
                     VStack(spacing: DesignTokens.Spacing.lg) {
@@ -43,7 +43,7 @@ struct UploadView: View {
             VStack(spacing: DesignTokens.Spacing.md) {
                 Image(systemName: "video.badge.plus")
                     .font(.system(size: 48))
-                    .foregroundStyle(DesignTokens.Colors.cyan)
+                    .foregroundStyle(DesignTokens.Colors.accent)
 
                 Text("Import Race Video")
                     .font(DesignTokens.Typography.title3)
@@ -62,10 +62,7 @@ struct UploadView: View {
         GlassPanel {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 Text("Event")
-                    .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                    .textCase(.uppercase)
-                    .tracking(0.5)
+                    .sectionLabel()
 
                 HStack(spacing: DesignTokens.Spacing.xs) {
                     ForEach(EventType.allCases) { event in
@@ -74,10 +71,10 @@ struct UploadView: View {
                         } label: {
                             Text(event.rawValue)
                                 .font(DesignTokens.Typography.caption)
-                                .foregroundStyle(selectedEventType == event ? DesignTokens.Colors.navy : DesignTokens.Colors.textSecondary)
+                                .foregroundStyle(selectedEventType == event ? .white : DesignTokens.Colors.textSecondary)
                                 .padding(.horizontal, DesignTokens.Spacing.sm)
                                 .padding(.vertical, DesignTokens.Spacing.xs)
-                                .background(selectedEventType == event ? DesignTokens.Colors.cyan : DesignTokens.Colors.navySecondary)
+                                .background(selectedEventType == event ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceElevated)
                                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
                         }
                     }
@@ -101,7 +98,7 @@ struct UploadView: View {
                 } label: {
                     Text("Change")
                         .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(DesignTokens.Colors.cyan)
+                        .foregroundStyle(DesignTokens.Colors.accent)
                 }
             }
         }

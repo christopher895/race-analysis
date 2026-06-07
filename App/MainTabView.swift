@@ -23,7 +23,7 @@ struct MainTabView: View {
                 }
                 .tag(2)
         }
-        .tint(DesignTokens.Colors.cyan)
-        .background(DesignTokens.Colors.navy)
+        .tint(DesignTokens.Colors.accent)
+        .background(DesignTokens.Colors.background)
     }
 }

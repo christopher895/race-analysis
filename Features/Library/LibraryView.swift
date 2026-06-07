@@ -8,7 +8,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                DesignTokens.Colors.navy.ignoresSafeArea()
+                DesignTokens.Colors.background.ignoresSafeArea()
 
                 if appState.analyses.isEmpty {
                     EmptyLibraryView(onUpload: { showUpload = true })
@@ -43,7 +43,7 @@ struct LibraryView: View {
                         showUpload = true
                     } label: {
                         Image(systemName: "plus")
-                            .foregroundStyle(DesignTokens.Colors.cyan)
+                            .foregroundStyle(DesignTokens.Colors.accent)
                     }
                 }
             }
@@ -109,7 +109,7 @@ private struct AnalysisRowView: View {
         GlassPanel(padding: DesignTokens.Spacing.md) {
             HStack(spacing: DesignTokens.Spacing.md) {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.sm)
-                    .fill(DesignTokens.Colors.navySecondary)
+                    .fill(DesignTokens.Colors.surfaceElevated)
                     .frame(width: 64, height: 48)
                     .overlay(
                         Image(systemName: "play.fill")
@@ -132,7 +132,7 @@ private struct AnalysisRowView: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(analysis.metrics?.topLineMetric ?? "–")
                         .font(DesignTokens.Typography.metricTiny)
-                        .foregroundStyle(DesignTokens.Colors.cyan)
+                        .foregroundStyle(DesignTokens.Colors.accent)
 
                     Text(analysis.poolLength.displayName)
                         .font(DesignTokens.Typography.caption)
@@ -152,7 +152,7 @@ private struct ResultsPlaceholderView: View {
 
     var body: some View {
         ZStack {
-            DesignTokens.Colors.navy.ignoresSafeArea()
+            DesignTokens.Colors.background.ignoresSafeArea()
             VStack {
                 Text(analysis.eventType.rawValue)
                     .font(DesignTokens.Typography.title2)

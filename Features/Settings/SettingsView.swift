@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                DesignTokens.Colors.navy.ignoresSafeArea()
+                DesignTokens.Colors.background.ignoresSafeArea()
 
                 ScrollView {
                     VStack(spacing: DesignTokens.Spacing.lg) {
@@ -30,11 +30,11 @@ struct SettingsView: View {
         GlassPanel {
             HStack(spacing: DesignTokens.Spacing.md) {
                 Circle()
-                    .fill(DesignTokens.Colors.cyanDim)
+                    .fill(DesignTokens.Colors.accentDim)
                     .frame(width: 56, height: 56)
                     .overlay(
                         Image(systemName: "person.fill")
-                            .foregroundStyle(DesignTokens.Colors.cyan)
+                            .foregroundStyle(DesignTokens.Colors.accent)
                             .font(.system(size: 24))
                     )
 
@@ -52,10 +52,10 @@ struct SettingsView: View {
                 if let status = appState.currentUser?.subscriptionStatus {
                     Text(status.displayName)
                         .font(DesignTokens.Typography.caption)
-                        .foregroundStyle(status == .pro ? DesignTokens.Colors.navy : DesignTokens.Colors.textSecondary)
+                        .foregroundStyle(status == .pro ? .white : DesignTokens.Colors.textSecondary)
                         .padding(.horizontal, DesignTokens.Spacing.xs)
                         .padding(.vertical, 4)
-                        .background(status == .pro ? DesignTokens.Colors.cyan : DesignTokens.Colors.navySecondary)
+                        .background(status == .pro ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceElevated)
                         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
                 }
             }
@@ -67,10 +67,7 @@ struct SettingsView: View {
         return GlassPanel {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                 Text("Pool Length")
-                    .font(DesignTokens.Typography.caption)
-                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                    .textCase(.uppercase)
-                    .tracking(0.5)
+                    .sectionLabel()
 
                 Picker("Pool Length", selection: $appStateBindable.preferredPoolLength) {
                     ForEach(PoolLength.allCases) { pool in
@@ -99,7 +96,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "arrow.up.right")
                         .font(.system(size: 12))
-                        .foregroundStyle(DesignTokens.Colors.cyan)
+                        .foregroundStyle(DesignTokens.Colors.accent)
                 }
                 .onTapGesture {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -114,7 +111,7 @@ struct SettingsView: View {
         GlassPanel {
             VStack(spacing: DesignTokens.Spacing.sm) {
                 SettingsRow(icon: "doc.text", title: "Privacy Policy")
-                Divider().background(DesignTokens.Colors.divider)
+                Divider().background(DesignTokens.Colors.border)
                 SettingsRow(icon: "doc.plaintext", title: "Terms of Service")
             }
         }
@@ -160,7 +157,7 @@ private struct SettingsRow: View {
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.sm) {
             Image(systemName: icon)
-                .foregroundStyle(DesignTokens.Colors.cyan)
+                .foregroundStyle(DesignTokens.Colors.accent)
                 .frame(width: 20)
             Text(title)
                 .font(DesignTokens.Typography.subheadline)
