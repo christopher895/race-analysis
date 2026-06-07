@@ -66,15 +66,28 @@ struct SettingsView: View {
         @Bindable var appStateBindable = appState
         return GlassPanel {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                Text("Pool Length")
+                Text("Default Pool")
                     .sectionLabel()
 
-                Picker("Pool Length", selection: $appStateBindable.preferredPoolLength) {
+                HStack(spacing: DesignTokens.Spacing.xs) {
                     ForEach(PoolLength.allCases) { pool in
-                        Text(pool.displayName).tag(pool)
+                        Button {
+                            appStateBindable.preferredPoolLength = pool
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(pool.displayName)
+                                    .font(DesignTokens.Typography.headline)
+                                Text(pool.fullName.split(separator: "·").last.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? "")
+                                    .font(DesignTokens.Typography.caption)
+                            }
+                            .foregroundStyle(appStateBindable.preferredPoolLength == pool ? .white : DesignTokens.Colors.textSecondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, DesignTokens.Spacing.sm)
+                            .background(appStateBindable.preferredPoolLength == pool ? DesignTokens.Colors.accent : DesignTokens.Colors.surfaceElevated)
+                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
             }
         }
     }

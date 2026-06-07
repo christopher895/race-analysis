@@ -13,5 +13,21 @@ enum PoolLength: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var displayName: String { rawValue }
+    // Short code used everywhere in UI (LCM / SCY / SCM)
+    var displayName: String {
+        switch self {
+        case .meters25: return "SCM"
+        case .yards25:  return "SCY"
+        case .meters50: return "LCM"
+        }
+    }
+
+    // Full label used for tooltips and Settings detail
+    var fullName: String {
+        switch self {
+        case .meters25: return "SCM · 25 meters"
+        case .yards25:  return "SCY · 25 yards"
+        case .meters50: return "LCM · 50 meters"
+        }
+    }
 }
